@@ -1,0 +1,12 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary / build artifacts
+*.log
+*.tmp
+__pycache__/
+build/
+dist/
