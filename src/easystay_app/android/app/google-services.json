@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "670831928389",
+    "project_id": "easystay-sri-damai",
+    "storage_bucket": "easystay-sri-damai.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:670831928389:android:f0fc6b595f853911b66f2c",
+        "android_client_info": {
+          "package_name": "com.example.easystay_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDRQBbCOTaxXYbhyXwctle4MKJ5sDFCZNg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

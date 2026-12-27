@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "source": "template",
+  "disclaimer": "Standard offline Spaoh template (AI service unavailable). Verify opening hours and local fees with Homestay Sri Damai.",
+  "templates": [
+    {
+      "id": "spaoh_culture_3d",
+      "interests": ["culture", "food"],
+      "days": [
+        {
+          "dayNumber": 1,
+          "morning": "Settle in at Homestay Sri Damai (Kampung Masjid Lama, Spaoh) and stroll the village heritage lanes.",
+          "afternoon": "Explore local Sarawakian culinary stops around Spaoh town with respectful dress and etiquette.",
+          "evening": "Relax at the homestay courtyard and confirm next-day local guide timing.",
+          "dining": "Traditional local kopitiam breakfast; homestay-style dinner."
+        },
+        {
+          "dayNumber": 2,
+          "morning": "Visit community craft and agricultural spots in the Spaoh area (confirm host-approved list).",
+          "afternoon": "Rest during peak heat and review river/nature safety notes.",
+          "evening": "Sample regional snacks and share feedback with host staff.",
+          "dining": "Local market lunch; grilled/home-cooked dinner."
+        },
+        {
+          "dayNumber": 3,
+          "morning": "Morning photo walk and packing check before checkout.",
+          "afternoon": "Final souvenir pickup and departure coordination.",
+          "evening": "Post-trip reflection and optional stay review in UI-04.",
+          "dining": "Light brunch before travel."
+        }
+      ]
+    }
+  ]
+}
