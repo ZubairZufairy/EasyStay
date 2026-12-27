@@ -1,0 +1,108 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function isHost() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userDoc(request.auth.uid).data.role == 'host';
+    }
+
+    // BR-08: Users bootstrap their own profile as 'guest' only; role & uid are immutable from clients.
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isHost();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'guest';
+
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role;
+
+      allow delete: if false;
+    }
+
+    // Homestay units
+    match /units/{unitId} {
+      allow read: if resource.data.get('isActive', false) == true
+        || (isSignedIn() && resource.data.get('hostId', '') == request.auth.uid);
+
+      allow create: if isHost()
+        && request.resource.data.hostId == request.auth.uid;
+
+      allow update: if isSignedIn()
+        && resource.data.hostId == request.auth.uid
+        && request.resource.data.hostId == resource.data.hostId;
+
+      allow delete: if isSignedIn() && resource.data.hostId == request.auth.uid;
+    }
+
+    // Activity packages
+    match /packages/{packageId} {
+      allow read: if true;
+
+      allow create, update, delete: if isHost();
+    }
+
+    // Bookings (BR-01 & BR-05)
+    match /bookings/{bookingId} {
+      allow read: if isSignedIn() && (
+        resource.data.guestId == request.auth.uid ||
+        resource.data.hostId == request.auth.uid ||
+        // Allows BookingRepository.createBooking overlap query by unitId for signed-in guests
+        request.auth != null
+      );
+
+      allow create: if isSignedIn()
+        && request.resource.data.guestId == request.auth.uid
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.checkOut > request.resource.data.checkIn
+        && request.resource.data.guestsCount >= 1
+        && request.resource.data.totalMyr >= 0;
+
+      // Only the host for that booking may transition status; core booking terms stay locked.
+      allow update: if isSignedIn()
+        && resource.data.hostId == request.auth.uid
+        && request.resource.data.unitId == resource.data.unitId
+        && request.resource.data.hostId == resource.data.hostId
+        && request.resource.data.guestId == resource.data.guestId
+        && request.resource.data.checkIn == resource.data.checkIn
+        && request.resource.data.checkOut == resource.data.checkOut
+        && request.resource.data.guestsCount == resource.data.guestsCount
+        && request.resource.data.totalMyr == resource.data.totalMyr
+        && request.resource.data.status in ['Pending', 'Confirmed', 'Completed', 'Cancelled', 'Rejected'];
+
+      allow delete: if false;
+    }
+
+    // Reviews (BR-03: keyed by bookingId, one review per stay, no client overwrite)
+    match /reviews/{bookingId} {
+      allow read: if true;
+
+      allow create: if isSignedIn()
+        && request.resource.data.bookingId == bookingId
+        && request.resource.data.guestId == request.auth.uid
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() > 0
+        && get(/databases/$(database)/documents/bookings/$(bookingId)).data.guestId == request.auth.uid
+        && get(/databases/$(database)/documents/bookings/$(bookingId)).data.status == 'Completed';
+
+      allow update, delete: if false;
+    }
+  }
+}

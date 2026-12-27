@@ -3,6 +3,7 @@
 Thumbs.db
 .vscode/
 .idea/
+.emulator-data/
 
 # Temporary / build artifacts
 *.log
